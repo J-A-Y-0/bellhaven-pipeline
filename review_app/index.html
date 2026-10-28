@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Ownership review</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--surface-2:#f6f7f9;--hover:#f1f2f5;--ink:#1a1d24;--ink-2:#535a68;--ink-3:#6f7685;--line:#e7e8ec;--line-strong:#d4d7de;
+  --accent:#1167a8;--accent-ink:#0d5288;--accent-wash:#eaf2fa;--bad:#c2362b;--bad-wash:#fdeeec;--good:#16794a;--good-wash:#e7f5ed;--warn:#9a5b00;--warn-wash:#fdf3e2;
+  --radius:12px;--font:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#101216;--surface-2:#1b1f26;--hover:#20252d;--ink:#e9ebef;--ink-2:#aab1bd;--ink-3:#8a92a0;--line:#262b33;--line-strong:#353b45;
+  --accent:#5aa5e0;--accent-ink:#8cc2ee;--accent-wash:#15283b;--bad:#ef6b5d;--bad-wash:#3a1f1d;--good:#4cc38a;--good-wash:#13301f;--warn:#e2a23b;--warn-wash:#33260f;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:400 14px/1.5 var(--font);-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}h1,h2,p{margin:0}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+.num{font-variant-numeric:tabular-nums}
+main{max-width:1040px;margin:0 auto;padding:28px 24px 64px}
+.head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.head h1{font-size:22px;font-weight:600;letter-spacing:-.01em}
+.badge{font-size:12px;font-weight:500;color:var(--warn);background:var(--warn-wash);border-radius:999px;padding:2px 10px}
+.sp{flex:1}
+.who{display:flex;align-items:center;gap:8px;color:var(--ink-3);font-size:13px}
+.who input{width:130px;border:1px solid var(--line-strong);border-radius:8px;padding:5px 10px;background:var(--bg)}
+.btn{border:1px solid var(--line-strong);background:var(--bg);border-radius:8px;padding:6px 14px;cursor:pointer;font-weight:500;white-space:nowrap}
+.btn:hover{background:var(--hover)}.btn:disabled{opacity:.5;cursor:default}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}.btn.primary:hover{background:var(--accent-ink)}
+.btn.danger{color:var(--bad)}
+.strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-radius:var(--radius);margin-bottom:20px}
+.strip>div{padding:14px 18px;border-left:1px solid var(--line)}.strip>div:first-child{border-left:0}
+.strip .l{font-size:13px;color:var(--ink-3)}.strip .v{font-size:22px;font-weight:600;margin-top:2px}
+.strip .s{font-size:12px;color:var(--ink-3)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.chip{border:1px solid var(--line-strong);background:var(--bg);border-radius:999px;padding:4px 12px;cursor:pointer;font-size:13px;color:var(--ink-2)}
+.chip:hover{background:var(--hover)}.chip.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.chip .n{color:var(--ink-3);margin-left:4px}.chip.on .n{color:inherit;opacity:.7}
+.card{border:1px solid var(--line);border-radius:var(--radius);margin-bottom:12px;padding:16px 18px}
+.card.done{background:var(--surface-2)}
+.top{display:flex;gap:12px;align-items:flex-start;justify-content:space-between}
+.title{font-weight:600;font-size:15px}
+.meta{display:flex;gap:8px;align-items:center;margin-top:4px;flex-wrap:wrap;font-size:13px;color:var(--ink-3)}
+.kind{font-size:12px;font-weight:600;border-radius:6px;padding:1px 8px;background:var(--surface-2);color:var(--ink-2)}
+.kind.CHOW,.kind.DIVEST{background:var(--warn-wash);color:var(--warn)}.kind.CREATE{background:var(--good-wash);color:var(--good)}
+.kind.FIX{background:var(--accent-wash);color:var(--accent-ink)}.kind.REMOVED,.kind.REVIEW{background:var(--bad-wash);color:var(--bad)}
+.risk{font-size:12px}.risk.high{color:var(--bad);font-weight:500}
+.st.applied{color:var(--good);font-weight:500}.st.rejected,.st.failed{color:var(--bad);font-weight:500}
+.actions{display:flex;gap:8px;flex-shrink:0}
+table{border-collapse:collapse;width:100%;table-layout:fixed;margin:12px 0 4px;font-size:13px}
+td,th{overflow-wrap:anywhere;padding:6px 10px;text-align:left;vertical-align:top;border-top:1px solid var(--line)}
+th{font-weight:500;color:var(--ink-3);background:var(--surface-2)}td.k{color:var(--ink-3)}col.ck{width:24%}col.cf{width:38%}
+.from{color:var(--bad);text-decoration:line-through;text-decoration-thickness:1px}.to{color:var(--good);font-weight:500}
+.why{color:var(--ink-2);font-size:13px;margin-top:8px}.why b{font-weight:600;color:var(--ink)}
+.sop{background:var(--warn-wash);border-radius:8px;padding:8px 12px;font-size:13px;margin-top:10px}
+.err{color:var(--bad);font-size:13px;margin-top:8px}
+details{margin-top:10px}summary{cursor:pointer;color:var(--accent);font-size:13px}
+pre{background:var(--surface-2);padding:12px;border-radius:8px;overflow:auto;font-size:12px}
+.empty{color:var(--ink-3);padding:32px 0;text-align:center}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:13px;
+  box-shadow:0 10px 30px rgb(16 24 40/.2);opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+.toast.on{opacity:1}
+@media (max-width:700px){main{padding:20px 16px 48px}.strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .strip>div:nth-child(3){border-left:0}.strip>div:nth-child(n+3){border-top:1px solid var(--line)}.top{flex-direction:column}col.ck{width:34%}col.cf{width:33%}}
+</style></head><body>
+<main>
+  <div class="head"><h1>Ownership review</h1><span class="badge" id="demo" hidden>Demo · in-memory CRM</span><span class="sp"></span>
+    <label class="who">Reviewer <input id="who" autocomplete="name"></label><button class="btn" id="run">Re-run pipeline</button></div>
+  <div class="strip" id="strip"></div>
+  <div class="bar" id="statusbar"></div>
+  <div class="bar" id="kindbar"></div>
+  <div class="bar"><button class="btn primary" id="bulk" hidden></button></div>
+  <div id="list"></div>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<script>
+let status='pending',kind='',items=[],armed=false;
+const KINDS=['CHOW','FIX','CREATE','DUPLICATE','REMOVED','DIVEST','REVIEW'];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const money=n=>'$'+(n||0).toLocaleString();
+async function api(p,o){const r=await fetch(p,o);if(!r.ok)throw new Error((await r.json()).detail||r.status);return r.json()}
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2600)}
+try{$('who').value=localStorage.getItem('reviewer')||''}catch(e){}
+$('who').onchange=()=>{try{localStorage.setItem('reviewer',$('who').value.trim())}catch(e){}};
+const reviewer=()=>$('who').value.trim()||'reviewer';
+
+async function load(){
+  const st=await api('/api/stats'),by=st.by_status,run=st.last_run;
+  $('demo').hidden=!st.demo;
+  const all=await api('/api/proposals');
+  const high=all.filter(p=>p.status==='pending'&&p.severity==='high').length;
+  $('strip').innerHTML=[
+    ['Pending',by.pending||0,'waiting for a decision'],
+    ['High risk',high,'ownership or billing involved'],
+    ['Written to CRM',by.applied||0,(by.rejected||0)+' rejected'],
+    ['Last run',run?`${run.web_count} / ${run.crm_count}`:'–','website / CRM accounts']
+  ].map(([l,v,s])=>`<div><div class="l">${l}</div><div class="v num">${v}</div><div class="s">${s}</div></div>`).join('');
+  $('statusbar').innerHTML=['pending','applied','rejected','failed','obsolete','']
+    .map(s=>`<button class="chip ${s===status?'on':''}" data-s="${s}">${s?s[0].toUpperCase()+s.slice(1):'All'}<span class="n num">${s?(by[s]||0):all.length}</span></button>`).join('');
+  $('kindbar').innerHTML=['',...KINDS].map(k=>`<button class="chip ${k===kind?'on':''}" data-k="${k}">${k||'All types'}</button>`).join('');
+  items=all.filter(p=>(!status||p.status===status)&&(!kind||p.kind===kind));
+  // bulk approval only for low/medium risk; ownership changes (re-parent, CHOW, divest, removal) stay one by one
+  const pend=items.filter(i=>i.status==='pending'&&i.severity!=='high'),b=$('bulk');
+  b.hidden=!(status==='pending'&&pend.length);armed=false;
+  b.textContent=`Approve ${pend.length} low/medium-risk`;b.onclick=()=>bulk(pend);
+  $('list').innerHTML=items.map(card).join('')||'<p class="empty">Nothing here.</p>';
+}
+document.addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;
+  if('s' in c.dataset)status=c.dataset.s;else kind=c.dataset.k;load()});
+
+function diff(a,nm){
+  if(a.op==='create')return `<tr><th colspan=3>New account</th></tr>`+Object.entries(a.fields).filter(([k])=>k!=='note')
+    .map(([k,v])=>`<tr><td class=k>${k}</td><td></td><td class=to>${esc(k==='parent_id'?'Bellhaven Senior Living':v)}</td></tr>`).join('');
+  return `<tr><th colspan=3>Update ${esc(a.expect?.name||nm[a.account_id]||a.account_id)}</th></tr>`+Object.entries(a.fields).map(([k,v])=>{
+    const nv=String(v).startsWith('$created')?'the new account above':k==='parent_id'?'Bellhaven Senior Living':nm[v]||v;
+    const was=a.before?.[k]||(k==='parent_id'?'none':'');
+    return `<tr><td class=k>${k}</td><td class=from>${esc(was)}</td><td class=to>${esc(nv)}</td></tr>`}).join('');
+}
+function card(p){
+  const e=p.evidence||{},sop=e.sop,open=p.status==='pending'||p.status==='failed';
+  const nm=Object.fromEntries(Object.values(e).filter(v=>v&&v.account_id&&v.name).map(v=>[v.account_id,v.name]));
+  return `<div class="card ${open?'':'done'}"><div class="top"><div><div class="title">${esc(p.title)}</div>
+    <div class="meta"><span class="kind ${p.kind}">${p.kind}</span><span class="risk ${p.severity}">${p.severity} risk</span>
+    <span class="st ${p.status}">· ${p.status}${p.decided_by?' by '+esc(p.decided_by):''}</span></div></div>
+    <div class="actions">${open?`<button class="btn danger" data-fp="${p.fingerprint}" data-act="reject">Reject</button><button class="btn primary" data-fp="${p.fingerprint}" data-act="approve">Approve</button>`:''}</div></div>
+   <table><colgroup><col class=ck><col class=cf><col></colgroup>${p.actions.map(a=>diff(a,nm)).join('')}</table>
+   ${e.why_it_matters?`<div class="why"><b>Why it matters.</b> ${esc(e.why_it_matters)}</div>`:''}
+   ${(e.reasons||[]).length?`<div class="why"><b>Evidence.</b> ${e.reasons.map(esc).join('; ')}</div>`:''}
+   ${e.survivor_chosen_because?`<div class="why"><b>Kept because.</b> ${e.survivor_chosen_because.map(esc).join('; ')}</div>`:''}
+   ${sop?`<div class="sop"><b>Billing SOP</b> · revenue <span class="num">${money(sop.revenue)}</span> · AR <span class="num">${money(sop.outstanding_ar)}</span><br>${esc(sop.rule)}</div>`:''}
+   ${p.error?`<div class="err">${esc(p.error)}</div>`:''}
+   <details><summary>Full evidence</summary><pre>${esc(JSON.stringify(e,null,2))}</pre></details></div>`;
+}
+async function act(fp,what){
+  const r=await api(`/api/proposals/${fp}/${what}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({reviewer:reviewer()})});
+  if(r.status==='failed')toast('Write failed, nothing partial is lost: '+r.error);return r}
+$('list').addEventListener('click',async e=>{const b=e.target.closest('button[data-act]');if(!b)return;b.disabled=true;
+  try{const r=await act(b.dataset.fp,b.dataset.act);if(r.status==='applied')toast('Written to CRM');else if(r.status==='rejected')toast('Rejected')}catch(err){toast(err.message)}load()});
+async function bulk(list){const b=$('bulk');
+  if(!armed){armed=true;b.textContent=`Confirm: write ${list.length} changes to the CRM`;return}
+  b.disabled=true;let ok=0;for(const p of list){try{if((await act(p.fingerprint,'approve')).status==='applied')ok++}catch(e){}}
+  b.disabled=false;toast(`${ok} changes written to CRM`);load()}
+$('run').onclick=async()=>{const b=$('run');b.disabled=true;b.textContent='Running…';
+  try{const r=await api('/api/run',{method:'POST'});toast(`Run complete: ${r.new} new proposals, ${r.already_known} already on file`)}catch(e){toast(e.message)}
+  b.disabled=false;b.textContent='Re-run pipeline';load()};
+load();
+</script></body></html>
