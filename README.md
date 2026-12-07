@@ -86,3 +86,7 @@ Against the live CRM: put `CRM_TOKEN` in `.env`, run `python -m pipeline.run`, t
 - **Website as the source of truth.** A facility that leaves the website with no successor can't be told apart from a closure, so it is flagged for review, not retired.
 - **Not synced.** Phone numbers differ everywhere with no way to tell which is right. Contacts on retired duplicates are not moved.
 - **Data.** Bellhaven and all CRM records are fictional, from a CRM sandbox.
+
+---
+
+By [Jay Yu](https://jayyu.me/) · [More work](https://jayyu.me/work/)
